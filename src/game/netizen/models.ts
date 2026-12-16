@@ -138,13 +138,15 @@ function cloneModelResources(source: THREE.Group): THREE.Group {
   return clone;
 }
 
-function rigStaticCharacter(model: THREE.Group): CharacterWalkRig {
+function rigStaticCharacter(model: THREE.Group, avatarId: string): CharacterWalkRig {
   model.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(model);
   const size = bounds.getSize(new THREE.Vector3());
   const center = bounds.getCenter(new THREE.Vector3());
   const height = Math.max(size.y, 0.001);
   const width = Math.max(size.x, height * 0.24);
+  const legTop = avatarId === "female-hijab" ? 0.12 : avatarId === "female" ? 0.4 : 0.52;
+  const legSideWidth = width * (avatarId === "female" ? 0.1 : 0.17);
 
   const root = new THREE.Bone();
   root.name = "ProceduralRoot";
@@ -210,14 +212,18 @@ function rigStaticCharacter(model: THREE.Group): CharacterWalkRig {
       let b: THREE.Bone;
       let blend = 0;
 
-      if (t < 0.52 && (absX > width * 0.17 || t < 0.24)) {
+      if (t < legTop && (absX > legSideWidth || t < 0.075)) {
         const left = x < 0;
         const upper = left ? weightBones.leftUpperLeg : weightBones.rightUpperLeg;
         const lower = left ? weightBones.leftLowerLeg : weightBones.rightLowerLeg;
         const foot = left ? weightBones.leftFoot : weightBones.rightFoot;
         if (t < 0.075) { a = lower; b = foot; blend = 0.68; }
-        else if (t < 0.31) { a = upper; b = lower; blend = THREE.MathUtils.smoothstep(t, 0.22, 0.31); }
-        else { a = hips; b = upper; blend = THREE.MathUtils.smoothstep(t, 0.47, 0.52); }
+        else if (t < Math.min(0.31, legTop - 0.04)) {
+          a = upper; b = lower; blend = THREE.MathUtils.smoothstep(t, 0.22, 0.31);
+        } else {
+          a = hips; b = upper;
+          blend = 1 - THREE.MathUtils.smoothstep(t, Math.max(0.04, legTop - 0.12), legTop);
+        }
       } else if (t > 0.49 && t < 0.86 && absX > width * 0.22) {
         const left = x < 0;
         a = left ? weightBones.leftUpperArm : weightBones.rightUpperArm;
@@ -270,7 +276,7 @@ function rigStaticCharacter(model: THREE.Group): CharacterWalkRig {
 export async function createAvatarCharacter(def: AvatarDefinition, scale = 1): Promise<CharacterRig> {
   const source = await loadCharacterSource(def.modelUrl);
   const model = cloneModelResources(source);
-  const walkRig = rigStaticCharacter(model);
+  const walkRig = rigStaticCharacter(model, def.id);
   model.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(model);
   const size = bounds.getSize(new THREE.Vector3());
