@@ -1186,7 +1186,7 @@ export class NetizenWorld {
     if (phase === "playing" && this.currentSpeed > 0.1 && this.manualCameraHold === 0) {
       const behindPlayer = this.player.rotation.y - Math.PI;
       const delta = Math.atan2(Math.sin(behindPlayer - this.cameraYaw), Math.cos(behindPlayer - this.cameraYaw));
-      this.cameraYaw += delta * Math.min(1, dt * 3.5);
+      this.cameraYaw += delta * Math.min(1, dt * 14);
     }
     if (phase === "title" || phase === "plot") {
       const angle = this.elapsed * 0.035 + 0.65;
