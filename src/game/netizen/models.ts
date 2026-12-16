@@ -93,6 +93,9 @@ export interface CharacterRig {
 }
 
 interface CharacterWalkRig {
+  hips: THREE.Bone;
+  spine: THREE.Bone;
+  chest: THREE.Bone;
   leftUpperLeg: THREE.Bone;
   leftLowerLeg: THREE.Bone;
   leftFoot: THREE.Bone;
@@ -103,6 +106,8 @@ interface CharacterWalkRig {
   leftForearm: THREE.Bone;
   rightUpperArm: THREE.Bone;
   rightForearm: THREE.Bone;
+  phase: number;
+  lastTime: number;
 }
 
 const characterLoader = new GLTFLoader();
@@ -145,8 +150,11 @@ function rigStaticCharacter(model: THREE.Group, avatarId: string): CharacterWalk
   const center = bounds.getCenter(new THREE.Vector3());
   const height = Math.max(size.y, 0.001);
   const width = Math.max(size.x, height * 0.24);
-  const legTop = avatarId === "female-hijab" ? 0.12 : avatarId === "female" ? 0.4 : 0.52;
-  const legSideWidth = width * (avatarId === "female" ? 0.1 : 0.17);
+  const legTop = avatarId === "female-hijab" ? 0.18 : avatarId === "female" ? 0.4 : 0.52;
+  const legSideWidth = width * (avatarId === "female" ? 0.06 : 0.08);
+  const kneeTop = Math.min(0.31, legTop - 0.04);
+  const kneeBlendStart = Math.min(0.22, kneeTop - 0.08);
+  const thighFadeStart = Math.max(kneeTop, legTop - 0.12);
 
   const root = new THREE.Bone();
   root.name = "ProceduralRoot";
@@ -217,12 +225,14 @@ function rigStaticCharacter(model: THREE.Group, avatarId: string): CharacterWalk
         const upper = left ? weightBones.leftUpperLeg : weightBones.rightUpperLeg;
         const lower = left ? weightBones.leftLowerLeg : weightBones.rightLowerLeg;
         const foot = left ? weightBones.leftFoot : weightBones.rightFoot;
-        if (t < 0.075) { a = lower; b = foot; blend = 0.68; }
-        else if (t < Math.min(0.31, legTop - 0.04)) {
-          a = upper; b = lower; blend = THREE.MathUtils.smoothstep(t, 0.22, 0.31);
+        if (t < 0.075) {
+          a = foot; b = lower; blend = THREE.MathUtils.smoothstep(t, 0.035, 0.075);
+        }
+        else if (t < kneeTop) {
+          a = lower; b = upper; blend = THREE.MathUtils.smoothstep(t, kneeBlendStart, kneeTop);
         } else {
           a = hips; b = upper;
-          blend = 1 - THREE.MathUtils.smoothstep(t, Math.max(0.04, legTop - 0.12), legTop);
+          blend = 1 - THREE.MathUtils.smoothstep(t, thighFadeStart, legTop);
         }
       } else if (t > 0.49 && t < 0.86 && absX > width * 0.22) {
         const left = x < 0;
@@ -269,10 +279,13 @@ function rigStaticCharacter(model: THREE.Group, avatarId: string): CharacterWalk
   const skeleton = new THREE.Skeleton(bones);
   skinnedMeshes.forEach((mesh) => mesh.bind(skeleton));
   return {
+    hips, spine, chest,
     leftUpperLeg: leftLeg.upper, leftLowerLeg: leftLeg.lower, leftFoot: leftLeg.foot,
     rightUpperLeg: rightLeg.upper, rightLowerLeg: rightLeg.lower, rightFoot: rightLeg.foot,
     leftUpperArm: leftArm.upper, leftForearm: leftArm.forearm,
     rightUpperArm: rightArm.upper, rightForearm: rightArm.forearm,
+    phase: 0,
+    lastTime: 0,
   };
 }
 
@@ -402,21 +415,27 @@ export function createCharacter(def: AvatarDefinition, scale = 1): CharacterRig 
 export function animateCharacter(rig: CharacterRig, time: number, speed: number): void {
   const moving = Math.min(1, speed / 3);
   if (rig.walkRig) {
-    const phase = time * (7 + speed * 0.7);
-    const stride = Math.sin(phase) * 0.48 * moving;
-    const leftKnee = Math.max(0, -Math.sin(phase)) * 0.72 * moving;
-    const rightKnee = Math.max(0, Math.sin(phase)) * 0.72 * moving;
+    const dt = THREE.MathUtils.clamp(time - rig.walkRig.lastTime, 0, 0.05);
+    rig.walkRig.lastTime = time;
+    if (moving > 0.01) rig.walkRig.phase = (rig.walkRig.phase + dt * (6.3 + moving * 2.4)) % (Math.PI * 2);
+    const phase = rig.walkRig.phase;
+    const stride = Math.sin(phase) * 0.34 * moving;
+    const leftKnee = Math.max(0, -Math.sin(phase)) * 0.48 * moving;
+    const rightKnee = Math.max(0, Math.sin(phase)) * 0.48 * moving;
     rig.walkRig.leftUpperLeg.rotation.x = stride;
     rig.walkRig.rightUpperLeg.rotation.x = -stride;
     rig.walkRig.leftLowerLeg.rotation.x = leftKnee;
     rig.walkRig.rightLowerLeg.rotation.x = rightKnee;
     rig.walkRig.leftFoot.rotation.x = -leftKnee * 0.45;
     rig.walkRig.rightFoot.rotation.x = -rightKnee * 0.45;
-    rig.walkRig.leftUpperArm.rotation.x = -stride * 0.72;
-    rig.walkRig.rightUpperArm.rotation.x = stride * 0.72;
-    rig.walkRig.leftForearm.rotation.x = Math.max(0, stride) * 0.28;
-    rig.walkRig.rightForearm.rotation.x = Math.max(0, -stride) * 0.28;
-    rig.body.position.y = Math.abs(Math.sin(phase * 2)) * 0.045 * moving + Math.sin(time * 2.1) * 0.012;
+    rig.walkRig.leftUpperArm.rotation.x = -stride * 0.68;
+    rig.walkRig.rightUpperArm.rotation.x = stride * 0.68;
+    rig.walkRig.leftForearm.rotation.x = Math.max(0, stride) * 0.2;
+    rig.walkRig.rightForearm.rotation.x = Math.max(0, -stride) * 0.2;
+    rig.walkRig.hips.rotation.y = Math.sin(phase) * 0.035 * moving;
+    rig.walkRig.spine.rotation.y = -Math.sin(phase) * 0.018 * moving;
+    rig.walkRig.chest.rotation.y = -Math.sin(phase) * 0.012 * moving;
+    rig.body.position.y = Math.abs(Math.sin(phase * 2)) * 0.025 * moving + Math.sin(time * 2.1) * 0.008;
     return;
   }
   const stride = Math.sin(time * (7 + speed * 0.7)) * 0.72 * moving;
