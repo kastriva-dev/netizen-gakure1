@@ -89,6 +89,20 @@ export interface CharacterRig {
   rightLeg: THREE.Group;
   body: THREE.Object3D;
   assetModel?: boolean;
+  walkRig?: CharacterWalkRig;
+}
+
+interface CharacterWalkRig {
+  leftUpperLeg: THREE.Bone;
+  leftLowerLeg: THREE.Bone;
+  leftFoot: THREE.Bone;
+  rightUpperLeg: THREE.Bone;
+  rightLowerLeg: THREE.Bone;
+  rightFoot: THREE.Bone;
+  leftUpperArm: THREE.Bone;
+  leftForearm: THREE.Bone;
+  rightUpperArm: THREE.Bone;
+  rightForearm: THREE.Bone;
 }
 
 const characterLoader = new GLTFLoader();
@@ -124,9 +138,139 @@ function cloneModelResources(source: THREE.Group): THREE.Group {
   return clone;
 }
 
+function rigStaticCharacter(model: THREE.Group): CharacterWalkRig {
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  const height = Math.max(size.y, 0.001);
+  const width = Math.max(size.x, height * 0.24);
+
+  const root = new THREE.Bone();
+  root.name = "ProceduralRoot";
+  root.position.set(center.x, bounds.min.y, center.z);
+  const hips = new THREE.Bone(); hips.name = "Hips"; hips.position.y = height * 0.5; root.add(hips);
+  const spine = new THREE.Bone(); spine.name = "Spine"; spine.position.y = height * 0.14; hips.add(spine);
+  const chest = new THREE.Bone(); chest.name = "Chest"; chest.position.y = height * 0.18; spine.add(chest);
+  const neck = new THREE.Bone(); neck.name = "Neck"; neck.position.y = height * 0.12; chest.add(neck);
+  const head = new THREE.Bone(); head.name = "Head"; head.position.y = height * 0.06; neck.add(head);
+
+  const makeLeg = (side: -1 | 1) => {
+    const upper = new THREE.Bone(); upper.name = side < 0 ? "LeftUpperLeg" : "RightUpperLeg";
+    upper.position.x = side * width * 0.12; hips.add(upper);
+    const lower = new THREE.Bone(); lower.name = side < 0 ? "LeftLowerLeg" : "RightLowerLeg";
+    lower.position.y = -height * 0.25; upper.add(lower);
+    const foot = new THREE.Bone(); foot.name = side < 0 ? "LeftFoot" : "RightFoot";
+    foot.position.set(0, -height * 0.23, height * 0.015); lower.add(foot);
+    return { upper, lower, foot };
+  };
+  const leftLeg = makeLeg(-1);
+  const rightLeg = makeLeg(1);
+  const makeArm = (side: -1 | 1) => {
+    const upper = new THREE.Bone(); upper.name = side < 0 ? "LeftUpperArm" : "RightUpperArm";
+    upper.position.set(side * width * 0.25, height * 0.035, 0); chest.add(upper);
+    const forearm = new THREE.Bone(); forearm.name = side < 0 ? "LeftForearm" : "RightForearm";
+    forearm.position.set(side * width * 0.035, -height * 0.13, 0); upper.add(forearm);
+    const hand = new THREE.Bone(); hand.name = side < 0 ? "LeftHand" : "RightHand";
+    hand.position.y = -height * 0.12; forearm.add(hand);
+    return { upper, forearm };
+  };
+  const leftArm = makeArm(-1);
+  const rightArm = makeArm(1);
+  const bones = [
+    root, hips, spine, chest, neck, head,
+    leftLeg.upper, leftLeg.lower, leftLeg.foot,
+    rightLeg.upper, rightLeg.lower, rightLeg.foot,
+    leftArm.upper, leftArm.forearm, rightArm.upper, rightArm.forearm,
+  ];
+  const boneIndex = new Map(bones.map((bone, index) => [bone, index]));
+  const weightBones = {
+    hips, spine, chest, neck, head,
+    leftUpperLeg: leftLeg.upper, leftLowerLeg: leftLeg.lower, leftFoot: leftLeg.foot,
+    rightUpperLeg: rightLeg.upper, rightLowerLeg: rightLeg.lower, rightFoot: rightLeg.foot,
+    leftUpperArm: leftArm.upper, leftForearm: leftArm.forearm,
+    rightUpperArm: rightArm.upper, rightForearm: rightArm.forearm,
+  };
+  const inverseModel = model.matrixWorld.clone().invert();
+  const meshes: THREE.Mesh[] = [];
+  model.traverse((object) => { if (object instanceof THREE.Mesh) meshes.push(object); });
+  const skinnedMeshes: THREE.SkinnedMesh[] = [];
+
+  for (const mesh of meshes) {
+    const position = mesh.geometry.getAttribute("position");
+    const skinIndices: number[] = [];
+    const skinWeights: number[] = [];
+    const point = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverseModel);
+      const t = THREE.MathUtils.clamp((point.y - bounds.min.y) / height, 0, 1);
+      const x = point.x - center.x;
+      const absX = Math.abs(x);
+      let a: THREE.Bone;
+      let b: THREE.Bone;
+      let blend = 0;
+
+      if (t < 0.52 && (absX > width * 0.17 || t < 0.24)) {
+        const left = x < 0;
+        const upper = left ? weightBones.leftUpperLeg : weightBones.rightUpperLeg;
+        const lower = left ? weightBones.leftLowerLeg : weightBones.rightLowerLeg;
+        const foot = left ? weightBones.leftFoot : weightBones.rightFoot;
+        if (t < 0.075) { a = lower; b = foot; blend = 0.68; }
+        else if (t < 0.31) { a = upper; b = lower; blend = THREE.MathUtils.smoothstep(t, 0.22, 0.31); }
+        else { a = hips; b = upper; blend = THREE.MathUtils.smoothstep(t, 0.47, 0.52); }
+      } else if (t > 0.49 && t < 0.86 && absX > width * 0.22) {
+        const left = x < 0;
+        a = left ? weightBones.leftUpperArm : weightBones.rightUpperArm;
+        b = left ? weightBones.leftForearm : weightBones.rightForearm;
+        blend = 1 - THREE.MathUtils.smoothstep(t, 0.61, 0.79);
+      } else if (t >= 0.88) {
+        a = weightBones.neck; b = weightBones.head;
+        blend = THREE.MathUtils.smoothstep(t, 0.88, 0.94);
+      } else if (t >= 0.72) {
+        a = weightBones.spine; b = weightBones.chest;
+        blend = THREE.MathUtils.smoothstep(t, 0.72, 0.82);
+      } else if (t >= 0.52) {
+        a = weightBones.hips; b = weightBones.spine;
+        blend = THREE.MathUtils.smoothstep(t, 0.52, 0.69);
+      } else {
+        a = weightBones.hips; b = weightBones.spine;
+      }
+
+      skinIndices.push(boneIndex.get(a)!, boneIndex.get(b)!, 0, 0);
+      skinWeights.push(1 - blend, blend, 0, 0);
+    }
+    mesh.geometry.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndices, 4));
+    mesh.geometry.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeights, 4));
+    if (!mesh.parent) continue;
+    const skinned = new THREE.SkinnedMesh(mesh.geometry, mesh.material);
+    skinned.name = mesh.name;
+    skinned.position.copy(mesh.position);
+    skinned.quaternion.copy(mesh.quaternion);
+    skinned.scale.copy(mesh.scale);
+    skinned.castShadow = true;
+    skinned.receiveShadow = true;
+    const parent = mesh.parent;
+    parent.remove(mesh);
+    parent.add(skinned);
+    skinnedMeshes.push(skinned);
+  }
+
+  model.add(root);
+  model.updateMatrixWorld(true);
+  const skeleton = new THREE.Skeleton(bones);
+  skinnedMeshes.forEach((mesh) => mesh.bind(skeleton));
+  return {
+    leftUpperLeg: leftLeg.upper, leftLowerLeg: leftLeg.lower, leftFoot: leftLeg.foot,
+    rightUpperLeg: rightLeg.upper, rightLowerLeg: rightLeg.lower, rightFoot: rightLeg.foot,
+    leftUpperArm: leftArm.upper, leftForearm: leftArm.forearm,
+    rightUpperArm: rightArm.upper, rightForearm: rightArm.forearm,
+  };
+}
+
 export async function createAvatarCharacter(def: AvatarDefinition, scale = 1): Promise<CharacterRig> {
   const source = await loadCharacterSource(def.modelUrl);
   const model = cloneModelResources(source);
+  const walkRig = rigStaticCharacter(model);
   model.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(model);
   const size = bounds.getSize(new THREE.Vector3());
@@ -147,6 +291,7 @@ export async function createAvatarCharacter(def: AvatarDefinition, scale = 1): P
     leftLeg: new THREE.Group(), rightLeg: new THREE.Group(),
     body,
     assetModel: true,
+    walkRig,
   };
 }
 
@@ -247,6 +392,24 @@ export function createCharacter(def: AvatarDefinition, scale = 1): CharacterRig 
 
 export function animateCharacter(rig: CharacterRig, time: number, speed: number): void {
   const moving = Math.min(1, speed / 3);
+  if (rig.walkRig) {
+    const phase = time * (7 + speed * 0.7);
+    const stride = Math.sin(phase) * 0.48 * moving;
+    const leftKnee = Math.max(0, -Math.sin(phase)) * 0.72 * moving;
+    const rightKnee = Math.max(0, Math.sin(phase)) * 0.72 * moving;
+    rig.walkRig.leftUpperLeg.rotation.x = stride;
+    rig.walkRig.rightUpperLeg.rotation.x = -stride;
+    rig.walkRig.leftLowerLeg.rotation.x = leftKnee;
+    rig.walkRig.rightLowerLeg.rotation.x = rightKnee;
+    rig.walkRig.leftFoot.rotation.x = -leftKnee * 0.45;
+    rig.walkRig.rightFoot.rotation.x = -rightKnee * 0.45;
+    rig.walkRig.leftUpperArm.rotation.x = -stride * 0.72;
+    rig.walkRig.rightUpperArm.rotation.x = stride * 0.72;
+    rig.walkRig.leftForearm.rotation.x = Math.max(0, stride) * 0.28;
+    rig.walkRig.rightForearm.rotation.x = Math.max(0, -stride) * 0.28;
+    rig.body.position.y = Math.abs(Math.sin(phase * 2)) * 0.045 * moving + Math.sin(time * 2.1) * 0.012;
+    return;
+  }
   const stride = Math.sin(time * (7 + speed * 0.7)) * 0.72 * moving;
   rig.leftArm.rotation.x = stride;
   rig.rightArm.rotation.x = -stride;

@@ -57,5 +57,5 @@ Pekerjaan, pembelian perabotan, akun, multiplayer, dan penyimpanan lintas perang
 - Web Audio — efek suara dan musik sintetis.
 - PathFinding.js — pencarian rute A* untuk GPS (lisensi MIT, lihat paket `pathfinding`).
 - Logo — aset pengguna “Netizen Gakure: Nature’s Golden Emblem”.
-- Karakter pemain — model GLB dan preview di `Netizen-Gakure-Assets/Characters` dimuat langsung oleh game. Model sumber belum memiliki skeleton atau klip animasi; gerak jalan saat ini memakai gerak badan ringan.
+- Karakter pemain — model GLB dan preview di `Netizen-Gakure-Assets/Characters` dimuat langsung oleh game. Karena model sumber belum memiliki skeleton atau klip animasi, game membentuk rig prosedural saat runtime untuk menggerakkan kaki dan tangan.
 - Lisensi dependensi pihak ketiga tersedia pada paket masing-masing di `node_modules` dan `package-lock.json`.
