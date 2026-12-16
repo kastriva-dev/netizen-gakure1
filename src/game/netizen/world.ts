@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import {
   animateCharacter, blobShadow, box, createBuilding, createCar, createCharacter,
+  createAvatarCharacter, disposeAvatarCharacter,
   createHouse, createMotorcycle, createTreeInstances, cylinder, labelSprite, mat,
   signPlane, type CharacterRig, type VehicleRig,
 } from "./models";
@@ -96,6 +97,7 @@ export class NetizenWorld {
   cameraPitch = 0.42;
   private cameraDistance = 8.2;
   private rig!: CharacterRig;
+  private avatarRequestId = 0;
   private traffic: TrafficEntity[] = [];
   private npcs: NpcEntity[] = [];
   private elapsed = 0;
@@ -648,9 +650,23 @@ export class NetizenWorld {
 
   setAvatar(index: number): void {
     const avatar = AVATARS[index] ?? AVATARS[0];
-    if (this.rig) this.player.remove(this.rig.group);
-    this.rig = createCharacter(avatar);
-    this.player.add(this.rig.group);
+    const requestId = ++this.avatarRequestId;
+    if (!this.rig) {
+      this.rig = createCharacter(avatar);
+      this.player.add(this.rig.group);
+    }
+    void createAvatarCharacter(avatar).then((loadedRig) => {
+      if (requestId !== this.avatarRequestId) {
+        disposeAvatarCharacter(loadedRig);
+        return;
+      }
+      this.player.remove(this.rig.group);
+      if (this.rig.assetModel) disposeAvatarCharacter(this.rig);
+      this.rig = loadedRig;
+      this.player.add(this.rig.group);
+    }).catch((error: unknown) => {
+      console.warn(`Model avatar ${avatar.id} gagal dimuat; avatar prosedural tetap digunakan.`, error);
+    });
   }
 
   selectPlot(plot: PlotId): void {
@@ -1189,6 +1205,7 @@ export class NetizenWorld {
   }
 
   dispose(): void {
+    this.avatarRequestId++;
     this.scene.traverse((object) => {
       if (object instanceof THREE.Mesh || object instanceof THREE.Line || object instanceof THREE.Sprite) {
         if ("geometry" in object && object.geometry) object.geometry.dispose();

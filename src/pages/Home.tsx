@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   ArrowLeft, Check, ChevronRight, Clock3, Coins, Fish, Footprints, Gamepad2, Home as HomeIcon,
   Leaf, MapPin, MousePointer2, Navigation, Pause, Play, RotateCcw, Sparkles, Sprout, Volume2, VolumeX, X,
@@ -24,10 +24,8 @@ function AvatarPicker({ current, onSelect }: { current: number; onSelect: (index
           data-testid={`avatar-${index}`}
           aria-pressed={current === index}
         >
-          <span className="avatar-portrait" style={{ "--shirt": avatar.shirt, "--skin": avatar.skin, "--hair": avatar.hair } as CSSProperties}>
-            <span className="portrait-hair" />
-            <span className="portrait-head" />
-            <span className="portrait-body" />
+          <span className="avatar-portrait">
+            <img className="avatar-preview" src={avatar.previewUrl} alt="" loading="lazy" />
             {current === index && <span className="avatar-check"><Check size={12} strokeWidth={3} /></span>}
           </span>
           <span className="avatar-copy"><strong>{avatar.name}</strong><small>{avatar.role}</small></span>

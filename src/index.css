@@ -54,10 +54,8 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 .avatar-option { position: relative; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; background: rgba(255,255,255,.035); color: #e8eddf; text-align: left; cursor: pointer; transition: .18s ease; }
 .avatar-option:hover { background: rgba(255,255,255,.085); border-color: rgba(235,196,95,.4); }
 .avatar-option.selected { border-color: #d7b85d; background: linear-gradient(135deg, rgba(235,196,95,.14), rgba(255,255,255,.055)); box-shadow: inset 0 0 0 1px rgba(235,196,95,.13); }
-.avatar-portrait { position: relative; width: 43px; height: 49px; flex: 0 0 auto; overflow: hidden; border-radius: 8px; background: linear-gradient(160deg, rgba(255,255,255,.17), rgba(255,255,255,.045)); }
-.portrait-head { position: absolute; z-index: 2; width: 19px; height: 21px; top: 8px; left: 12px; border-radius: 48% 48% 44% 44%; background: var(--skin); }
-.portrait-hair { position: absolute; z-index: 3; width: 21px; height: 11px; top: 6px; left: 11px; border-radius: 60% 60% 20% 20%; background: var(--hair); }
-.portrait-body { position: absolute; width: 34px; height: 26px; left: 4.5px; top: 28px; border-radius: 10px 10px 0 0; background: var(--shirt); }
+.avatar-portrait { position: relative; width: 56px; height: 68px; flex: 0 0 auto; overflow: hidden; border-radius: 8px; background: linear-gradient(160deg, rgba(255,255,255,.17), rgba(255,255,255,.045)); }
+.avatar-preview { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 .avatar-check { position: absolute; z-index: 5; right: 2px; top: 2px; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: #15392f; }
 .avatar-copy { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .avatar-copy strong { font-size: 11px; line-height: 1.2; }
@@ -164,10 +162,7 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 .pause-section-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: #d8c379; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
 .pause-section-title small { color: #91a99a; font-size: 8px; font-weight: 400; letter-spacing: 0; }
 .pause-panel .avatar-option { padding: 12px; }
-.pause-panel .avatar-portrait { width: 48px; height: 53px; }
-.pause-panel .portrait-head { left: 14px; }
-.pause-panel .portrait-hair { left: 13px; }
-.pause-panel .portrait-body { left: 7px; }
+.pause-panel .avatar-portrait { width: 62px; height: 74px; }
 .pause-panel .avatar-copy strong { font-size: 12px; }
 .pause-panel .avatar-copy small { font-size: 9px; }
 .settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 17px; }

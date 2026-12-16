@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { AVATARS, type AvatarDefinition } from "./types";
 
 const materialCache = new Map<string, THREE.MeshStandardMaterial>();
@@ -87,6 +88,85 @@ export interface CharacterRig {
   leftLeg: THREE.Group;
   rightLeg: THREE.Group;
   body: THREE.Object3D;
+  assetModel?: boolean;
+}
+
+const characterLoader = new GLTFLoader();
+const characterModels = new Map<string, Promise<THREE.Group>>();
+
+function loadCharacterSource(url: string): Promise<THREE.Group> {
+  let pending = characterModels.get(url);
+  if (!pending) {
+    pending = characterLoader.loadAsync(url).then((gltf) => gltf.scene);
+    characterModels.set(url, pending);
+  }
+  return pending;
+}
+
+function cloneModelResources(source: THREE.Group): THREE.Group {
+  const clone = source.clone(true);
+  clone.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    object.geometry = object.geometry.clone();
+    const cloneMaterial = (material: THREE.Material): THREE.Material => {
+      const copy = material.clone() as THREE.Material & Record<string, unknown>;
+      for (const [key, value] of Object.entries(copy)) {
+        if (value instanceof THREE.Texture) copy[key] = value.clone();
+      }
+      return copy;
+    };
+    object.material = Array.isArray(object.material)
+      ? object.material.map(cloneMaterial)
+      : cloneMaterial(object.material);
+    object.castShadow = true;
+    object.receiveShadow = true;
+  });
+  return clone;
+}
+
+export async function createAvatarCharacter(def: AvatarDefinition, scale = 1): Promise<CharacterRig> {
+  const source = await loadCharacterSource(def.modelUrl);
+  const model = cloneModelResources(source);
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  const modelScale = size.y > 0 ? 2.25 / size.y : 1;
+  model.scale.multiplyScalar(modelScale);
+  model.position.set(-center.x * modelScale, -bounds.min.y * modelScale, -center.z * modelScale);
+
+  const group = new THREE.Group();
+  group.scale.setScalar(scale);
+  blobShadow(group, 0.55, 0.38);
+  const body = new THREE.Group();
+  body.add(model);
+  group.add(body);
+  return {
+    group,
+    leftArm: new THREE.Group(), rightArm: new THREE.Group(),
+    leftLeg: new THREE.Group(), rightLeg: new THREE.Group(),
+    body,
+    assetModel: true,
+  };
+}
+
+export function disposeAvatarCharacter(rig: CharacterRig): void {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
+  rig.group.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    geometries.add(object.geometry);
+    for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+      materials.add(material);
+      for (const value of Object.values(material)) {
+        if (value instanceof THREE.Texture) textures.add(value);
+      }
+    }
+  });
+  geometries.forEach((geometry) => geometry.dispose());
+  textures.forEach((texture) => texture.dispose());
+  materials.forEach((material) => material.dispose());
 }
 
 export function createCharacter(def: AvatarDefinition, scale = 1): CharacterRig {

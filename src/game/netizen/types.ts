@@ -1,4 +1,12 @@
 import type { FishingSnapshot } from "./fishing";
+import maleYoungModel from "../../../Netizen-Gakure-Assets/Characters/Male-Young/Male-Young.glb?url";
+import femaleModel from "../../../Netizen-Gakure-Assets/Characters/Female/Female.glb?url";
+import femaleHijabModel from "../../../Netizen-Gakure-Assets/Characters/Female-Hijab/Female-Hijab.glb?url";
+import maleAdultModel from "../../../Netizen-Gakure-Assets/Characters/Male-Adult/Male-Adult.glb?url";
+import maleYoungPreview from "../../../Netizen-Gakure-Assets/Characters/Male-Young/Male-Young.preview.png?url";
+import femalePreview from "../../../Netizen-Gakure-Assets/Characters/Female/Female.preview.png?url";
+import femaleHijabPreview from "../../../Netizen-Gakure-Assets/Characters/Female-Hijab/Female-Hijab.preview.png?url";
+import maleAdultPreview from "../../../Netizen-Gakure-Assets/Characters/Male-Adult/Male-Adult.preview.png?url";
 
 export type GamePhase = "title" | "plot" | "playing" | "paused" | "complete";
 export type PlotId = "meadow" | "market" | "hill";
@@ -9,6 +17,8 @@ export interface AvatarDefinition {
   id: string;
   name: string;
   role: string;
+  modelUrl: string;
+  previewUrl: string;
   skin: string;
   shirt: string;
   pants: string;
@@ -93,19 +103,23 @@ export type GameCommand =
 
 export const AVATARS: AvatarDefinition[] = [
   {
-    id: "warga", name: "Warga Kota", role: "Seimbang & siap berpetualang",
+    id: "male-young", name: "Laki-laki Muda", role: "Karakter muda Netizen Gakure",
+    modelUrl: maleYoungModel, previewUrl: maleYoungPreview,
     skin: "#b9784f", shirt: "#f3b61f", pants: "#193c3b", hair: "#261c18", accent: "#f7e8ba", accessory: "cap",
   },
   {
-    id: "petani", name: "Petani Muda", role: "Membawa semangat dari kebun",
+    id: "female", name: "Perempuan", role: "Karakter perempuan Netizen Gakure",
+    modelUrl: femaleModel, previewUrl: femalePreview,
     skin: "#9a5f3d", shirt: "#5c9e62", pants: "#594635", hair: "#2b1c14", accent: "#e6c35c", accessory: "straw",
   },
   {
-    id: "pelajar", name: "Pelajar Kreatif", role: "Cerdas, lincah, penuh ide",
+    id: "female-hijab", name: "Perempuan Berhijab", role: "Karakter berhijab Netizen Gakure",
+    modelUrl: femaleHijabModel, previewUrl: femaleHijabPreview,
     skin: "#d59a72", shirt: "#e9eee7", pants: "#315775", hair: "#161d26", accent: "#e35d4f", accessory: "headband",
   },
   {
-    id: "perantau", name: "Perantau Baru", role: "Berani memulai dari nol",
+    id: "male-adult", name: "Laki-laki Dewasa", role: "Karakter dewasa Netizen Gakure",
+    modelUrl: maleAdultModel, previewUrl: maleAdultPreview,
     skin: "#6f432f", shirt: "#7767a8", pants: "#202a37", hair: "#171313", accent: "#75c9b7", accessory: "none",
   },
 ];

@@ -1,6 +1,6 @@
 # Netizen Gakure
 
-Prototipe game browser 3D bertema kehidupan warga di kota tropis. Seluruh dunia dan karakter dibuat dari geometri prosedural Three.js; logo Netizen Gakure menggunakan aset yang diberikan oleh pemilik proyek.
+Prototipe game browser 3D bertema kehidupan warga di kota tropis. Kota dan NPC dibuat dari geometri prosedural Three.js; pemain dapat memilih satu dari empat model karakter GLB Netizen Gakure.
 
 ## Menjalankan
 
@@ -33,7 +33,7 @@ npm run preview
 ## Sistem permainan
 
 - Tiga pilihan lahan: Tepi Padang, Sisi Pasar, dan Kaki Bukit.
-- Empat avatar yang dapat diganti dari layar judul maupun saat permainan dijeda.
+- Empat karakter GLB (laki-laki muda, perempuan, perempuan berhijab, dan laki-laki dewasa) yang dapat dipilih dari layar judul maupun saat permainan dijeda.
 - Kota dengan enam ruas jalan, rambu, lampu lalu lintas, tiang listrik, pejalan kaki, serta 11 mobil/motor yang masing-masing memiliki pengemudi.
 - Rumah yang dapat dimasuki dan kebun pribadi berisi 12 petak.
 - Siklus kebun: bajak → tanam benih → siram → tumbuh → panen untuk memperoleh koin.
@@ -57,4 +57,5 @@ Pekerjaan, pembelian perabotan, akun, multiplayer, dan penyimpanan lintas perang
 - Web Audio — efek suara dan musik sintetis.
 - PathFinding.js — pencarian rute A* untuk GPS (lisensi MIT, lihat paket `pathfinding`).
 - Logo — aset pengguna “Netizen Gakure: Nature’s Golden Emblem”.
+- Karakter pemain — model GLB dan preview di `Netizen-Gakure-Assets/Characters` dimuat langsung oleh game. Model sumber belum memiliki skeleton atau klip animasi; gerak jalan saat ini memakai gerak badan ringan.
 - Lisensi dependensi pihak ketiga tersedia pada paket masing-masing di `node_modules` dan `package-lock.json`.
