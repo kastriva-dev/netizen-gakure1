@@ -1,0 +1,138 @@
+[
+  {
+    "file": "Netizen-Gakure-Assets\\Characters\\Female\\Female.glb",
+    "bytes": 3841824,
+    "magic": "glTF",
+    "glb_version": 2,
+    "declared_length": 3841824,
+    "actual_length_matches": true,
+    "meshes": 1,
+    "primitives": 1,
+    "vertices": 15184,
+    "triangles": 12563,
+    "materials": 1,
+    "textures": 3,
+    "images": 3,
+    "embedded_images": 3,
+    "skins": 0,
+    "joints": 0,
+    "animation_clips": [],
+    "asset": {
+      "extras": {
+        "AIGC": {
+          "ContentProducer": "001191110108MACG2KBH8F10000",
+          "ContentPropagator": "",
+          "Label": "1",
+          "ProduceID": "8d52bb4fbe249e7f4bb599eca81c5a48",
+          "PropagateID": "",
+          "ReservedCode1": "",
+          "ReservedCode2": ""
+        }
+      },
+      "generator": "3d_generator",
+      "version": "2.0"
+    }
+  },
+  {
+    "file": "Netizen-Gakure-Assets\\Characters\\Female-Hijab\\Female-Hijab.glb",
+    "bytes": 2729404,
+    "magic": "glTF",
+    "glb_version": 2,
+    "declared_length": 2729404,
+    "actual_length_matches": true,
+    "meshes": 1,
+    "primitives": 1,
+    "vertices": 7939,
+    "triangles": 12137,
+    "materials": 1,
+    "textures": 3,
+    "images": 3,
+    "embedded_images": 3,
+    "skins": 0,
+    "joints": 0,
+    "animation_clips": [],
+    "asset": {
+      "extras": {
+        "AIGC": {
+          "ContentProducer": "001191110108MACG2KBH8F10000",
+          "ContentPropagator": "",
+          "Label": "1",
+          "ProduceID": "c1baf2b5b5c0143749a0ee638592b84f",
+          "PropagateID": "",
+          "ReservedCode1": "",
+          "ReservedCode2": ""
+        }
+      },
+      "generator": "3d_generator",
+      "version": "2.0"
+    }
+  },
+  {
+    "file": "Netizen-Gakure-Assets\\Characters\\Male-Adult\\Male-Adult.glb",
+    "bytes": 3822736,
+    "magic": "glTF",
+    "glb_version": 2,
+    "declared_length": 3822736,
+    "actual_length_matches": true,
+    "meshes": 1,
+    "primitives": 1,
+    "vertices": 15011,
+    "triangles": 12572,
+    "materials": 1,
+    "textures": 3,
+    "images": 3,
+    "embedded_images": 3,
+    "skins": 0,
+    "joints": 0,
+    "animation_clips": [],
+    "asset": {
+      "extras": {
+        "AIGC": {
+          "ContentProducer": "001191110108MACG2KBH8F10000",
+          "ContentPropagator": "",
+          "Label": "1",
+          "ProduceID": "71f5c4fbeafe1400f798b781da6dfcec",
+          "PropagateID": "",
+          "ReservedCode1": "",
+          "ReservedCode2": ""
+        }
+      },
+      "generator": "3d_generator",
+      "version": "2.0"
+    }
+  },
+  {
+    "file": "Netizen-Gakure-Assets\\Characters\\Male-Young\\Male-Young.glb",
+    "bytes": 3295568,
+    "magic": "glTF",
+    "glb_version": 2,
+    "declared_length": 3295568,
+    "actual_length_matches": true,
+    "meshes": 1,
+    "primitives": 1,
+    "vertices": 8778,
+    "triangles": 13322,
+    "materials": 1,
+    "textures": 3,
+    "images": 3,
+    "embedded_images": 3,
+    "skins": 0,
+    "joints": 0,
+    "animation_clips": [],
+    "asset": {
+      "extras": {
+        "AIGC": {
+          "ContentProducer": "001191110108MACG2KBH8F10000",
+          "ContentPropagator": "",
+          "Label": "1",
+          "ProduceID": "3dae85e803af0475a726558cd6922d37",
+          "PropagateID": "",
+          "ReservedCode1": "",
+          "ReservedCode2": ""
+        }
+      },
+      "generator": "3d_generator",
+      "version": "2.0"
+    }
+  }
+]
