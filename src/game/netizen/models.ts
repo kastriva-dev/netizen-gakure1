@@ -152,10 +152,10 @@ function rigStaticCharacter(model: THREE.Group, avatarId: string): CharacterWalk
   root.name = "ProceduralRoot";
   root.position.set(center.x, bounds.min.y, center.z);
   const hips = new THREE.Bone(); hips.name = "Hips"; hips.position.y = height * 0.5; root.add(hips);
-  const spine = new THREE.Bone(); spine.name = "Spine"; spine.position.y = height * 0.14; hips.add(spine);
-  const chest = new THREE.Bone(); chest.name = "Chest"; chest.position.y = height * 0.18; spine.add(chest);
-  const neck = new THREE.Bone(); neck.name = "Neck"; neck.position.y = height * 0.12; chest.add(neck);
-  const head = new THREE.Bone(); head.name = "Head"; head.position.y = height * 0.06; neck.add(head);
+  const spine = new THREE.Bone(); spine.name = "Spine"; spine.position.y = height * 0.12; hips.add(spine);
+  const chest = new THREE.Bone(); chest.name = "Chest"; chest.position.y = height * 0.1; spine.add(chest);
+  const neck = new THREE.Bone(); neck.name = "Neck"; neck.position.y = height * 0.08; chest.add(neck);
+  const head = new THREE.Bone(); head.name = "Head"; head.position.y = height * 0.08; neck.add(head);
 
   const makeLeg = (side: -1 | 1) => {
     const upper = new THREE.Bone(); upper.name = side < 0 ? "LeftUpperLeg" : "RightUpperLeg";
@@ -170,7 +170,7 @@ function rigStaticCharacter(model: THREE.Group, avatarId: string): CharacterWalk
   const rightLeg = makeLeg(1);
   const makeArm = (side: -1 | 1) => {
     const upper = new THREE.Bone(); upper.name = side < 0 ? "LeftUpperArm" : "RightUpperArm";
-    upper.position.set(side * width * 0.25, height * 0.035, 0); chest.add(upper);
+    upper.position.set(side * width * 0.25, height * 0.02, 0); chest.add(upper);
     const forearm = new THREE.Bone(); forearm.name = side < 0 ? "LeftForearm" : "RightForearm";
     forearm.position.set(side * width * 0.035, -height * 0.13, 0); upper.add(forearm);
     const hand = new THREE.Bone(); hand.name = side < 0 ? "LeftHand" : "RightHand";
@@ -229,15 +229,18 @@ function rigStaticCharacter(model: THREE.Group, avatarId: string): CharacterWalk
         a = left ? weightBones.leftUpperArm : weightBones.rightUpperArm;
         b = left ? weightBones.leftForearm : weightBones.rightForearm;
         blend = 1 - THREE.MathUtils.smoothstep(t, 0.61, 0.79);
-      } else if (t >= 0.88) {
+      } else if (t >= 0.9) {
         a = weightBones.neck; b = weightBones.head;
-        blend = THREE.MathUtils.smoothstep(t, 0.88, 0.94);
-      } else if (t >= 0.72) {
+        blend = THREE.MathUtils.smoothstep(t, 0.9, 0.96);
+      } else if (t >= 0.8) {
+        a = weightBones.chest; b = weightBones.neck;
+        blend = THREE.MathUtils.smoothstep(t, 0.8, 0.9);
+      } else if (t >= 0.68) {
         a = weightBones.spine; b = weightBones.chest;
-        blend = THREE.MathUtils.smoothstep(t, 0.72, 0.82);
+        blend = THREE.MathUtils.smoothstep(t, 0.68, 0.8);
       } else if (t >= 0.52) {
         a = weightBones.hips; b = weightBones.spine;
-        blend = THREE.MathUtils.smoothstep(t, 0.52, 0.69);
+        blend = THREE.MathUtils.smoothstep(t, 0.52, 0.68);
       } else {
         a = weightBones.hips; b = weightBones.spine;
       }
