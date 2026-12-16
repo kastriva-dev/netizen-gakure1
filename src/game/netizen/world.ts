@@ -96,6 +96,9 @@ export class NetizenWorld {
   cameraYaw = 0;
   cameraPitch = 0.42;
   private cameraDistance = 8.2;
+  private movementYaw = 0;
+  private movementYawLocked = false;
+  private manualCameraHold = 0;
   private rig!: CharacterRig;
   private avatarRequestId = 0;
   private traffic: TrafficEntity[] = [];
@@ -703,6 +706,7 @@ export class NetizenWorld {
 
   adjustCamera(yaw: number, pitch: number, zoom = 0): void {
     this.cameraYaw += yaw;
+    if (Math.abs(yaw) > 0.0001) this.manualCameraHold = 1.8;
     this.cameraPitch = THREE.MathUtils.clamp(this.cameraPitch + pitch, 0.16, 0.86);
     this.cameraDistance = THREE.MathUtils.clamp(this.cameraDistance + zoom, 5.2, 13);
   }
@@ -758,15 +762,20 @@ export class NetizenWorld {
   movePlayer(moveX: number, moveZ: number, dt: number, running: boolean): void {
     const length = Math.hypot(moveX, moveZ);
     if (length < 0.05) {
+      this.movementYawLocked = false;
       this.currentSpeed = 0;
       animateCharacter(this.rig, this.elapsed, 0);
       return;
     }
+    if (!this.movementYawLocked) {
+      this.movementYaw = this.cameraYaw;
+      this.movementYawLocked = true;
+    }
     if (this.navigationActive) this.cancelNavigation();
     const normalizedX = moveX / Math.max(1, length);
     const normalizedZ = moveZ / Math.max(1, length);
-    const sin = Math.sin(this.cameraYaw);
-    const cos = Math.cos(this.cameraYaw);
+    const sin = Math.sin(this.movementYaw);
+    const cos = Math.cos(this.movementYaw);
     const speed = running ? 7.2 : 4.25;
     const dx = (normalizedX * cos - normalizedZ * sin) * speed * dt;
     const dz = (-normalizedX * sin - normalizedZ * cos) * speed * dt;
@@ -1173,6 +1182,12 @@ export class NetizenWorld {
   }
 
   updateCamera(camera: THREE.PerspectiveCamera, phase: string, dt: number): void {
+    if (this.manualCameraHold > 0) this.manualCameraHold = Math.max(0, this.manualCameraHold - dt);
+    if (phase === "playing" && this.currentSpeed > 0.1 && this.manualCameraHold === 0) {
+      const behindPlayer = this.player.rotation.y - Math.PI;
+      const delta = Math.atan2(Math.sin(behindPlayer - this.cameraYaw), Math.cos(behindPlayer - this.cameraYaw));
+      this.cameraYaw += delta * Math.min(1, dt * 3.5);
+    }
     if (phase === "title" || phase === "plot") {
       const angle = this.elapsed * 0.035 + 0.65;
       this.cameraDesired.set(Math.sin(angle) * 63, 41, Math.cos(angle) * 63);
