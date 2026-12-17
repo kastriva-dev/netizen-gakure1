@@ -24,3 +24,9 @@ Ringkasan angka lengkap per karakter dan per klip ada pada `validation-report.js
 ## Batas pengujian
 
 Pemuatan diuji memakai `GLTFLoader` dan `AnimationMixer` Three.js dalam Node.js, bukan melalui browser game. Pengujian ini memverifikasi format GLB, rig, texture reference, dan evaluasi klip; belum menguji perpindahan input karakter di aplikasi game atau performa GPU browser. Bobot kulit dihasilkan secara prosedural dari geometri, bukan dilukis manual per vertex. Periksa preview dan lakukan koreksi artistik tambahan bila ada pose produksi tertentu yang menunjukkan lipatan pakaian kurang halus.
+
+
+## Locomotion recheck (2026-12-17)
+
+Corrected thigh and knee bend axes for the in-game Walk/Run clips and repaired hand/foot skin weights. Three.js GLTFLoader + AnimationMixer gait probe passed for all four character GLBs: both Walk and Run alternate the feet, knees flex, and arms counter-swing. This is a runtime animation probe; it does not certify a browser visual test or a production build.
+

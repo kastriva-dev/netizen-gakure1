@@ -133,6 +133,63 @@ function cloneModelResources(source: THREE.Group): THREE.Group {
   return clone;
 }
 
+export function createLocomotionClip(model: THREE.Group, name: "Walk" | "Run"): THREE.AnimationClip {
+  const isRun = name === "Run";
+  const duration = isRun ? 0.58 : 0.74;
+  const steps = 32;
+  const bones = new Map<string, THREE.Bone>();
+  model.traverse((object) => { if ((object as THREE.Bone).isBone) bones.set(object.name, object as THREE.Bone); });
+  const tracks: THREE.KeyframeTrack[] = [];
+  const localZ = new THREE.Vector3(0, 0, 1);
+  const addRotation = (boneName: string, axis: THREE.Vector3, angleAt: (phase: number) => number) => {
+    const bone = bones.get(boneName);
+    if (!bone) return;
+    const rest = bone.quaternion.clone();
+    const times: number[] = [];
+    const values: number[] = [];
+    for (let index = 0; index <= steps; index++) {
+      const phase = (index / steps) * Math.PI * 2;
+      const delta = new THREE.Quaternion().setFromAxisAngle(axis, angleAt(phase));
+      const pose = rest.clone().multiply(delta);
+      times.push((index / steps) * duration);
+      values.push(pose.x, pose.y, pose.z, pose.w);
+    }
+    tracks.push(new THREE.QuaternionKeyframeTrack(`${boneName}.quaternion`, times, values));
+  };
+
+  const hipSwing = isRun ? 0.72 : 0.5;
+  const kneeFlex = isRun ? 1.08 : 0.78;
+  const armSwing = isRun ? 0.58 : 0.32;
+  const elbowFlex = isRun ? 0.38 : 0.18;
+  for (const side of ["L", "R"] as const) {
+    const mirrored = side === "L" ? 1 : -1;
+    // The imported bones point down local -Y. Local Z is their lateral bend
+    // axis; using local Y twists the thigh and makes the walk look side-on.
+    addRotation(`UpperLeg_${side}`, localZ, (phase) => -mirrored * hipSwing * Math.sin(phase));
+    addRotation(`LowerLeg_${side}`, localZ, (phase) => mirrored * kneeFlex * Math.max(0, mirrored * Math.sin(phase)));
+    addRotation(`Foot_${side}`, localZ, (phase) => {
+      const knee = Math.max(0, mirrored * Math.sin(phase));
+      return -0.12 * hipSwing * mirrored * Math.sin(phase) - 0.16 * mirrored * kneeFlex * knee;
+    });
+    addRotation(`UpperArm_${side}`, localZ, (phase) => mirrored * armSwing * Math.sin(phase));
+    addRotation(`LowerArm_${side}`, localZ, (phase) => mirrored * elbowFlex * (0.35 + 0.65 * Math.max(0, -mirrored * Math.sin(phase))));
+    addRotation(`Hand_${side}`, localZ, () => 0.025);
+  }
+
+  const hips = bones.get("Hips");
+  if (hips) {
+    const times: number[] = [];
+    const values: number[] = [];
+    for (let index = 0; index <= steps; index++) {
+      const phase = (index / steps) * Math.PI * 2;
+      times.push((index / steps) * duration);
+      values.push(hips.position.x, hips.position.y + (isRun ? 0.014 : 0.008) * (0.5 - 0.5 * Math.cos(phase * 2)), hips.position.z);
+    }
+    tracks.push(new THREE.VectorKeyframeTrack("Hips.position", times, values));
+  }
+  return new THREE.AnimationClip(name, duration, tracks);
+}
+
 export async function createAvatarCharacter(def: AvatarDefinition, scale = 1): Promise<CharacterRig> {
   const source = await loadCharacterSource(def.modelUrl);
   const model = cloneModelResources(source.scene);
@@ -153,7 +210,10 @@ export async function createAvatarCharacter(def: AvatarDefinition, scale = 1): P
   body.add(model);
   group.add(body);
   const mixer = new THREE.AnimationMixer(model);
-  const actions = new Map(source.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
+  const clips = source.animations.map((clip) => clip.name === "Walk" || clip.name === "Run"
+    ? createLocomotionClip(model, clip.name)
+    : clip);
+  const actions = new Map(clips.map((clip) => [clip.name, mixer.clipAction(clip)]));
   const rig: CharacterRig = {
     group,
     leftArm: new THREE.Group(), rightArm: new THREE.Group(),
@@ -291,6 +351,10 @@ export function animateCharacter(rig: CharacterRig, time: number, speed: number)
     if (!rig.actionOverride) {
       const nextClip = speed < 0.12 ? "Idle" : speed >= 5.5 ? "Run" : "Walk";
       if (rig.activeClip !== nextClip) playCharacterAction(rig, nextClip, true);
+      if (rig.activeClip === "Walk" || rig.activeClip === "Run") {
+        const referenceSpeed = rig.activeClip === "Run" ? 7.2 : 4.25;
+        rig.activeAction?.setEffectiveTimeScale(THREE.MathUtils.clamp(speed / referenceSpeed, 0.85, 1.2));
+      }
     }
     const dt = rig.lastAnimationTime === undefined ? 0 : THREE.MathUtils.clamp(time - rig.lastAnimationTime, 0, 0.1);
     rig.lastAnimationTime = time;
