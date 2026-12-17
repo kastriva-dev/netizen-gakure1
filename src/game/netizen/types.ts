@@ -1,8 +1,8 @@
 import type { FishingSnapshot } from "./fishing";
-import maleYoungModel from "../../../Netizen-Gakure-Assets/Characters/Male-Young/Male-Young.glb?url";
-import femaleModel from "../../../Netizen-Gakure-Assets/Characters/Female/Female.glb?url";
-import femaleHijabModel from "../../../Netizen-Gakure-Assets/Characters/Female-Hijab/Female-Hijab.glb?url";
-import maleAdultModel from "../../../Netizen-Gakure-Assets/Characters/Male-Adult/Male-Adult.glb?url";
+import maleYoungModel from "../../../Netizen-Gakure-Assets/Characters/Rigged-Output/Male-Young-Rigged.glb?url";
+import femaleModel from "../../../Netizen-Gakure-Assets/Characters/Rigged-Output/Female-Rigged.glb?url";
+import femaleHijabModel from "../../../Netizen-Gakure-Assets/Characters/Rigged-Output/Female-Hijab-Rigged.glb?url";
+import maleAdultModel from "../../../Netizen-Gakure-Assets/Characters/Rigged-Output/Male-Adult-Rigged.glb?url";
 import maleYoungPreview from "../../../Netizen-Gakure-Assets/Characters/Male-Young/Male-Young.preview.png?url";
 import femalePreview from "../../../Netizen-Gakure-Assets/Characters/Female/Female.preview.png?url";
 import femaleHijabPreview from "../../../Netizen-Gakure-Assets/Characters/Female-Hijab/Female-Hijab.preview.png?url";

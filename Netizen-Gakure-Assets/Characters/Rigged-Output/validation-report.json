@@ -1,0 +1,258 @@
+{
+  "generatedAt": "2026-12-17T06:12:50.448Z",
+  "threeVersion": "180",
+  "results": [
+    {
+      "file": "Male-Young-Rigged.glb",
+      "bytes": 3493956,
+      "vertices": 8778,
+      "skins": 1,
+      "joints": 19,
+      "animations": [
+        {
+          "name": "Idle",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00002
+        },
+        {
+          "name": "Walk",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00586
+        },
+        {
+          "name": "Run",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.02295
+        },
+        {
+          "name": "Jump",
+          "durationSeconds": 1.033,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00174
+        },
+        {
+          "name": "Sit",
+          "durationSeconds": 0.767,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.18904
+        },
+        {
+          "name": "Wave",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00229
+        },
+        {
+          "name": "Talk",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00063
+        },
+        {
+          "name": "Work",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00025
+        }
+      ],
+      "textures": 3,
+      "images": 3,
+      "normalizedSkinWeights": true,
+      "threeJsLoadedAndAnimated": true,
+      "restSoleY": -0.49976,
+      "maximumSampledSoleLowering": 0
+    },
+    {
+      "file": "Female-Rigged.glb",
+      "bytes": 4248980,
+      "vertices": 15191,
+      "skins": 1,
+      "joints": 19,
+      "animations": [
+        {
+          "name": "Idle",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00002
+        },
+        {
+          "name": "Walk",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00586
+        },
+        {
+          "name": "Run",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.02295
+        },
+        {
+          "name": "Jump",
+          "durationSeconds": 1.033,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00174
+        },
+        {
+          "name": "Sit",
+          "durationSeconds": 0.767,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.18904
+        },
+        {
+          "name": "Wave",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00229
+        },
+        {
+          "name": "Talk",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00063
+        },
+        {
+          "name": "Work",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00025
+        }
+      ],
+      "textures": 3,
+      "images": 3,
+      "normalizedSkinWeights": true,
+      "threeJsLoadedAndAnimated": true,
+      "restSoleY": -0.49976,
+      "maximumSampledSoleLowering": 0
+    },
+    {
+      "file": "Female-Hijab-Rigged.glb",
+      "bytes": 2917512,
+      "vertices": 7939,
+      "skins": 1,
+      "joints": 19,
+      "animations": [
+        {
+          "name": "Idle",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00002
+        },
+        {
+          "name": "Walk",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00586
+        },
+        {
+          "name": "Run",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.02295
+        },
+        {
+          "name": "Jump",
+          "durationSeconds": 1.033,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00174
+        },
+        {
+          "name": "Sit",
+          "durationSeconds": 0.767,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.18904
+        },
+        {
+          "name": "Wave",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00229
+        },
+        {
+          "name": "Talk",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00063
+        },
+        {
+          "name": "Work",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00025
+        }
+      ],
+      "textures": 3,
+      "images": 3,
+      "normalizedSkinWeights": true,
+      "threeJsLoadedAndAnimated": true,
+      "restSoleY": -0.49976,
+      "maximumSampledSoleLowering": 0
+    },
+    {
+      "file": "Male-Adult-Rigged.glb",
+      "bytes": 4226908,
+      "vertices": 15031,
+      "skins": 1,
+      "joints": 19,
+      "animations": [
+        {
+          "name": "Idle",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00002
+        },
+        {
+          "name": "Walk",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00586
+        },
+        {
+          "name": "Run",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.02295
+        },
+        {
+          "name": "Jump",
+          "durationSeconds": 1.033,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00174
+        },
+        {
+          "name": "Sit",
+          "durationSeconds": 0.767,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.18904
+        },
+        {
+          "name": "Wave",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00229
+        },
+        {
+          "name": "Talk",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00063
+        },
+        {
+          "name": "Work",
+          "durationSeconds": 0.833,
+          "tracks": 57,
+          "maxAdjacentJointPoseDelta": 0.00025
+        }
+      ],
+      "textures": 3,
+      "images": 3,
+      "normalizedSkinWeights": true,
+      "threeJsLoadedAndAnimated": true,
+      "restSoleY": -0.49976,
+      "maximumSampledSoleLowering": 0
+    }
+  ]
+}
